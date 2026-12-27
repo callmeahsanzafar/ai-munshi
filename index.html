@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Munshi — Digital Khata for Shopkeepers</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#166534;--green2:#15803d;--green-light:#dcfce7;--amber:#b45309;--amber-light:#fef3c7;
+    --red:#b91c1c;--red-light:#fee2e2;--ink:#1c1917;--muted:#57534e;--line:#e7e5e4;
+    --bg:#fafaf9;--card:#ffffff;--radius:14px;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .urdu{font-family:"Noto Nastaliq Urdu","Urdu Typesetting",serif;direction:rtl;text-align:right;line-height:2}
+  header{background:linear-gradient(135deg,#14532d,#166534 55%,#15803d);color:#fff;padding:28px 18px 24px;text-align:center}
+  header .logo{font-size:2.4rem;line-height:1}
+  header h1{font-size:1.9rem;letter-spacing:.3px;margin:6px 0 2px}
+  header .tag{opacity:.92;font-size:.98rem}
+  header .tag-urdu{font-size:1.05rem;opacity:.95}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 14px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{font-size:1.12rem;margin-bottom:4px;color:var(--green)}
+  .card .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+  label{font-size:.86rem;font-weight:600;display:block;margin-bottom:5px}
+  input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{
+    width:100%;padding:11px 12px;border:1.5px solid #d6d3d1;border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green2);outline-offset:1px;border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.row2{grid-template-columns:1fr 1fr}.row3{grid-template-columns:2fr 1fr 1fr}.row4{grid-template-columns:2fr 1fr 1.2fr 1fr}}
+  .btn{display:inline-block;border:none;cursor:pointer;font-size:.95rem;font-weight:700;padding:11px 18px;border-radius:10px;transition:opacity .15s;text-decoration:none;text-align:center}
+  .btn:hover{opacity:.88}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn-green{background:var(--green2);color:#fff}
+  .btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green2)}
+  .btn-amber{background:var(--amber);color:#fff}
+  .btn-red{background:#fff;color:var(--red);border:1.5px solid #fca5a5}
+  .btn-sm{padding:7px 12px;font-size:.85rem;border-radius:8px}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--green-light);color:#14532d;border:1px solid #bbf7d0;padding:6px 12px;border-radius:999px;font-size:.86rem;cursor:pointer}
+  .chip:hover{background:#bbf7d0}
+  .preview{margin-top:14px;border:2px dashed #86efac;background:#f0fdf4;border-radius:12px;padding:14px;display:none}
+  .preview.show{display:block}
+  .preview.warn{border-color:#fcd34d;background:#fffbeb}
+  .preview .p-title{font-weight:700;font-size:.9rem;color:var(--green);margin-bottom:8px}
+  .preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+  .preview-grid .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  .preview-grid .v{font-size:1.08rem;font-weight:700}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+  .badge-udhaar{background:var(--amber-light);color:var(--amber)}
+  .badge-wapas{background:var(--green-light);color:var(--green)}
+  .badge-sample{background:#e0e7ff;color:#3730a3}
+  .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fff}
+  .stat .num{font-size:1.45rem;font-weight:800}
+  .stat .lbl{font-size:.82rem;color:var(--muted)}
+  .stat.amber .num{color:var(--amber)} .stat.green .num{color:var(--green2)} .stat.red .num{color:var(--red)}
+  .toolbar{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+  @media(min-width:640px){.toolbar{grid-template-columns:2fr 1fr auto}}
+  .entry{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:none}
+  .entry .name{font-weight:700;font-size:1.02rem}
+  .entry .meta{font-size:.83rem;color:var(--muted)}
+  .entry .amt{font-weight:800;font-size:1.08rem;white-space:nowrap;text-align:right}
+  .amt-udhaar{color:var(--amber)} .amt-wapas{color:var(--green2)}
+  .del{background:none;border:none;color:#a8a29e;cursor:pointer;font-size:1.05rem;padding:2px 6px}
+  .del:hover{color:var(--red)}
+  .person{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .person-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+  .person .pname{font-weight:800;font-size:1.05rem}
+  .person .balance{font-weight:800;font-size:1.1rem}
+  .person .detail{font-size:.86rem;color:var(--muted);margin:4px 0 10px}
+  .reminder{display:none;margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px}
+  .reminder.show{display:block}
+  .reminder textarea{min-height:92px;font-size:.95rem;margin-bottom:10px}
+  .reminder .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px}
+  .note{font-size:.85rem;color:var(--muted);background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;margin-bottom:16px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#14532d;color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.92rem;transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 14px 30px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{flex:1;min-width:140px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:.92rem}
+  .tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">📒</div>
+  <h1>AI Munshi</h1>
+  <p class="tag">Digital Khata for Small Shopkeepers — Udhaar &amp; Wapsi, Asaan Hisab</p>
+  <p class="tag-urdu urdu" lang="ur">چھوٹے دکانداروں کے لیے ڈیجیٹل کھاتہ — ادھار اور واپسی کا آسان حساب</p>
+</header>
+
+<div class="wrap">
+
+  <div class="note">
+    <strong>Demo note:</strong> Entries are saved only in this browser (localStorage) on this device — nothing is sent anywhere.
+    Sample entries are labelled <span class="badge badge-sample">Sample</span> and can be removed with “Clear all”.
+    <span class="urdu" lang="ur" style="display:block">یہ اندراج صرف اسی موبائل/کمپیوٹر میں محفوظ ہوتے ہیں۔</span>
+  </div>
+
+  <!-- Quick add -->
+  <section class="card" aria-labelledby="quickTitle">
+    <h2 id="quickTitle">✍️ Quick Add — Roman Urdu mein likhen</h2>
+    <p class="sub">Type like you speak. The name, amount and type are detected automatically — check the preview, then save.
+      <span class="urdu" lang="ur">جیسے بولتے ہیں ویسے لکھیں، نام اور رقم خود پہچانی جائے گی۔</span></p>
+
+    <label for="quickInput">Entry likhen / Write entry</label>
+    <input type="text" id="quickInput" placeholder='e.g. Ahmed ko 500 udhaar' autocomplete="off">
+    <div class="examples" aria-label="Examples">
+      <button type="button" class="chip" data-example="Ahmed ko 500 udhaar">Ahmed ko 500 udhaar</button>
+      <button type="button" class="chip" data-example="Ali ne 1000 wapas diye">Ali ne 1000 wapas diye</button>
+      <button type="button" class="chip" data-example="Fatima 250 udhaar">Fatima 250 udhaar</button>
+      <button type="button" class="chip" data-example="Bilal se 1500 wapas mile">Bilal se 1500 wapas mile</button>
+      <button type="button" class="chip" data-example="Usman ko 2000 rupay qarz diya">Usman ko 2000 rupay qarz diya</button>
+    </div>
+
+    <div class="preview" id="preview" aria-live="polite">
+      <div class="p-title">Parsed preview — <span lang="ur" class="urdu" style="display:inline;text-align:left">محفوظ کرنے سے پہلے دیکھ لیں</span></div>
+      <div class="preview-grid">
+        <div><div class="k">Name / نام</div><div class="v" id="pName">—</div></div>
+        <div><div class="k">Amount / رقم</div><div class="v" id="pAmount">—</div></div>
+        <div><div class="k">Type / قسم</div><div class="v" id="pType">—</div></div>
+      </div>
+      <p id="pHint" style="font-size:.88rem;color:var(--muted);margin-bottom:12px"></p>
+      <button type="button" class="btn btn-green" id="saveQuickBtn" disabled>✓ Save entry — محفوظ کریں</button>
+    </div>
+  </section>
+
+  <!-- Manual add -->
+  <section class="card" aria-labelledby="manualTitle">
+    <h2 id="manualTitle">🧾 Manual Entry — Form se add karen</h2>
+    <p class="sub">Prefer a form? Fill it in directly. <span class="urdu" lang="ur">فارم بھر کر بھی اندراج کر سکتے ہیں۔</span></p>
+    <form id="manualForm">
+      <div class="row row4">
+        <div><label for="mName">Name / نام *</label><input type="text" id="mName" placeholder="Ahmed" required></div>
+        <div><label for="mAmount">Amount (Rs) / رقم *</label><input type="number" id="mAmount" min="1" step="1" placeholder="500" required></div>
+        <div><label for="mType">Type / قسم</label>
+          <select id="mType">
+            <option value="udhaar">Udhaar diya — ادھار دیا</option>
+            <option value="wapas">Wapas mila — واپس ملا</option>
+          </select></div>
+        <div><label for="mDate">Date / تاریخ</label><input type="date" id="mDate"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="mNote">Note (optional) / نوٹ</label>
+        <input type="text" id="mNote" placeholder="e.g. chai patti, cheeni — یا کوئی نوٹ">
+      </div>
+      <button type="submit" class="btn btn-outline" style="margin-top:14px">+ Add entry</button>
+    </form>
+  </section>
+
+  <!-- Totals -->
+  <section class="card" aria-labelledby="totalsTitle">
+    <h2 id="totalsTitle">💰 Totals — Kul Hisab</h2>
+    <p class="sub">Overall position of the khata right now.</p>
+    <div class="totals">
+      <div class="stat amber"><div class="num" id="tUdhaar">Rs 0</div><div class="lbl">Total udhaar diya<br><span lang="ur" class="urdu">کل ادھار دیا</span></div></div>
+      <div class="stat green"><div class="num" id="tWapas">Rs 0</div><div class="lbl">Total wapas mila<br><span lang="ur" class="urdu">کل واپس ملا</span></div></div>
+      <div class="stat red"><div class="num" id="tBaqi">Rs 0</div><div class="lbl">Net baqi (lena hai)<br><span lang="ur" class="urdu">باقی لینا ہے</span></div></div>
+      <div class="stat"><div class="num" id="tPeople">0</div><div class="lbl">People / entries<br><span lang="ur" class="urdu">افراد / اندراج</span></div></div>
+    </div>
+  </section>
+
+  <!-- People balances -->
+  <section class="card" aria-labelledby="peopleTitle">
+    <h2 id="peopleTitle">👥 Per-Person Balance — Har shakhs ka hisab</h2>
+    <p class="sub">Who still owes how much. Generate a polite WhatsApp reminder for anyone with a balance.
+      <span class="urdu" lang="ur">کس کے ذمے کتنا باقی ہے، اور واٹس ایپ یاد دہانی بھی بنائیں۔</span></p>
+    <div id="peopleList"></div>
+  </section>
+
+  <!-- Ledger -->
+  <section class="card" aria-labelledby="ledgerTitle">
+    <h2 id="ledgerTitle">📖 Ledger — Tamam Entries</h2>
+    <p class="sub">Search by name or note, filter by type, delete a wrong entry.</p>
+    <div class="toolbar">
+      <div><label for="searchInput">Search / تلاش</label><input type="search" id="searchInput" placeholder="Naam ya note likhen…"></div>
+      <div><label for="filterType">Filter / فلٹر</label>
+        <select id="filterType">
+          <option value="all">All — سب</option>
+          <option value="udhaar">Udhaar diya only</option>
+          <option value="wapas">Wapas mila only</option>
+          <option value="sample">Sample entries</option>
+        </select></div>
+      <div style="align-self:end"><button type="button" class="btn btn-red" id="clearAllBtn">🗑 Clear all</button></div>
+    </div>
+    <div id="ledgerList"></div>
+  </section>
+
+</div>
+
+<footer>
+  AI Munshi — a simple digital khata demo for small shops in Pakistan.<br>
+  Data stays in your browser. Always keep your paper khata as backup for important records.
+  <span class="urdu" lang="ur" style="display:block">اہم حساب کے لیے کاغذی کھاتہ بھی ضرور رکھیں۔</span>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- Storage ---------- */
+var STORAGE_KEY = "aiMunshiEntriesV1";
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function seedEntries(){
+  var t = todayISO();
+  return [
+    {id:uid(), name:"Ahmed",  amount:500,  type:"udhaar", note:"Sample entry", date:t, sample:true},
+    {id:uid(), name:"Ali",    amount:1000, type:"udhaar", note:"Sample entry", date:t, sample:true},
+    {id:uid(), name:"Ali",    amount:400,  type:"wapas",  note:"Sample entry", date:t, sample:true},
+    {id:uid(), name:"Fatima", amount:250,  type:"udhaar", note:"Sample entry", date:t, sample:true},
+    {id:uid(), name:"Bilal",  amount:1500, type:"udhaar", note:"Sample entry", date:t, sample:true}
+  ];
+}
+function loadEntries(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw === null){ var s = seedEntries(); localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); return s; }
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){ return seedEntries(); }
+}
+function saveEntries(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }catch(e){} }
+var entries = loadEntries();
+
+/* ---------- Roman Urdu parser ----------
+   Understands patterns like:
+     "Ahmed ko 500 udhaar"        -> Ahmed, 500, udhaar diya
+     "Ali ne 1000 wapas diye"     -> Ali, 1000, wapas mila
+     "Fatima 250 udhaar"          -> Fatima, 250, udhaar diya
+     "Bilal se 1,500 wapas mile"  -> Bilal, 1500, wapas mila
+     "Usman ko 2000 rupay qarz"   -> Usman, 2000, udhaar diya
+     "500 Ahmed ko udhaar"        -> Ahmed, 500, udhaar diya
+*/
+var WAPAS_WORDS  = ["wapas","wapsi","return","ada","jama","mile","mila","mili","wasool","vasool","refund"];
+var UDHAAR_WORDS = ["udhaar","udhar","qarz","karz","loan","credit","baqi"];
+var STOP_WORDS = ["ko","ne","se","ka","ki","ke","rupay","rupees","rupee","rs","pkr","diye","diya","di",
+  "kar","karo","kardia","kardiya","hai","hain","tha","thi","aaj","kal","bhai","sahab","sahib",
+  "wala","wali","ne","mein","main","par","per","aur","bhi","gaya","gayi","gaye","lena","dena",
+  "le","de","liya","liye","rakha","rakhe","amount","total","cash","paise","paisay","note"];
+
+function titleCase(s){
+  return s.split(/\s+/).map(function(w){ return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }).join(" ");
+}
+
+function parseEntry(text){
+  var raw = (text || "").trim();
+  if(!raw) return {ok:false, hint:""};
+  var lower = raw.toLowerCase();
+
+  /* Amount: first number, commas allowed (1,500). Also "500/-" style. */
+  var amountMatch = lower.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/);
+  var amount = amountMatch ? parseFloat(amountMatch[0].replace(/,/g,"")) : null;
+
+  /* Type: repayment keywords win over udhaar keywords
+     ("wapas diye" = repayment, "udhaar diye" = given). */
+  var words = lower.replace(/[^a-z\s]/g," ").split(/\s+/).filter(Boolean);
+  var hasWapas  = words.some(function(w){ return WAPAS_WORDS.indexOf(w) !== -1; });
+  var hasUdhaar = words.some(function(w){ return UDHAAR_WORDS.indexOf(w) !== -1; });
+  var type = hasWapas ? "wapas" : "udhaar"; /* default: udhaar diya */
+
+  /* Name: what remains after removing amount, keywords and stop-words. */
+  var nameWords = words.filter(function(w){
+    return WAPAS_WORDS.indexOf(w) === -1 &&
+           UDHAAR_WORDS.indexOf(w) === -1 &&
+           STOP_WORDS.indexOf(w) === -1 &&
+           w.length > 1;
+  }).slice(0,2); /* keep at most two words, e.g. "Ahmed Raza" */
+  var name = nameWords.length ? titleCase(nameWords.join(" ")) : "";
+
+  var problems = [];
+  if(!name) problems.push("naam samajh nahi aaya — pehle naam likhen, e.g. “Ahmed ko 500 udhaar”");
+  if(!amount || amount <= 0) problems.push("raqam (amount) nahi mili — number likhen, e.g. 500");
+  if(!hasWapas && !hasUdhaar) problems.push("“udhaar” ya “wapas” nahi likha — filhaal “udhaar diya” samjha gaya hai");
+
+  return {
+    ok: !!name && !!amount && amount > 0,
+    name: name, amount: amount, type: type,
+    explicitType: hasWapas || hasUdhaar,
+    hint: problems.join(" · ")
+  };
+}
+
+/* ---------- Helpers ---------- */
+function fmt(n){ return "Rs " + Number(n||0).toLocaleString("en-PK"); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function typeLabel(type){ return type === "wapas" ? "Wapas mila" : "Udhaar diya"; }
+function typeBadge(type){
+  return type === "wapas"
+    ? '<span class="badge badge-wapas">Wapas mila · واپس ملا</span>'
+    : '<span class="badge badge-udhaar">Udhaar diya · ادھار دیا</span>';
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+/* ---------- Rendering ---------- */
+function personBalances(){
+  var map = {};
+  entries.forEach(function(e){
+    var key = e.name.trim().toLowerCase();
+    if(!map[key]) map[key] = {name:e.name, udhaar:0, wapas:0, count:0};
+    if(e.type === "wapas") map[key].wapas += e.amount; else map[key].udhaar += e.amount;
+    map[key].count++;
+  });
+  return Object.keys(map).map(function(k){
+    var p = map[k]; p.balance = p.udhaar - p.wapas; return p;
+  }).sort(function(a,b){ return b.balance - a.balance; });
+}
+
+function reminderText(person){
+  return "Assalam-o-Alaikum " + person.name + " bhai,\n" +
+    "Umeed hai aap khairiyat se honge. Hamare khate ke mutabiq aap ke zimme " + fmt(person.balance) +
+    " baqi hain. Jab sahulat ho to barah-e-karam ada kar dein, bari meharbani hogi.\n" +
+    "JazakAllah khair.\n" +
+    "السلام علیکم، ہمارے کھاتے کے مطابق آپ کے ذمے " + fmt(person.balance) + " باقی ہیں۔ جب سہولت ہو تو ادا کر دیں، جزاک اللہ خیر۔";
+}
+
+function render(){
+  /* Totals */
+  var tU = 0, tW = 0;
+  entries.forEach(function(e){ if(e.type==="wapas") tW += e.amount; else tU += e.amount; });
+  var people = personBalances();
+  document.getElementById("tUdhaar").textContent = fmt(tU);
+  document.getElementById("tWapas").textContent = fmt(tW);
+  document.getElementById("tBaqi").textContent = fmt(tU - tW);
+  document.getElementById("tPeople").textContent = people.length + " / " + entries.length;
+
+  /* People */
+  var pl = document.getElementById("peopleList");
+  if(!people.length){
+    pl.innerHTML = '<div class="empty">Abhi koi entry nahi. Upar se pehli entry add karen.<br><span class="urdu" lang="ur">ابھی کوئی اندراج نہیں ہے۔</span></div>';
+  } else {
+    pl.innerHTML = people.map(function(p, i){
+      var balTxt = p.balance > 0 ? fmt(p.balance) + " lena hai"
+                 : p.balance < 0 ? fmt(-p.balance) + " zyada wapas (advance)"
+                 : "Hisab barabar ✓";
+      var balColor = p.balance > 0 ? "var(--red)" : "var(--green2)";
+      var reminder = p.balance > 0
+        ? '<button type="button" class="btn btn-outline btn-sm" data-reminder="' + i + '">💬 WhatsApp reminder banayen</button>' +
+          '<div class="reminder" id="reminder-' + i + '">' +
+            '<label for="reminderText-' + i + '">Reminder message (edit kar sakte hain)</label>' +
+            '<textarea id="reminderText-' + i + '">' + esc(reminderText(p)) + '</textarea>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn btn-green btn-sm" data-copy="' + i + '">📋 Copy message</button>' +
+              '<a class="btn btn-amber btn-sm" target="_blank" rel="noopener" data-wa="' + i + '" href="https://wa.me/?text=' + encodeURIComponent(reminderText(p)) + '">WhatsApp par bhejen ↗</a>' +
+            '</div>' +
+            '<p style="font-size:.8rem;color:var(--muted);margin-top:8px">Note: wa.me link number ke baghair hai — WhatsApp khulne par contact khud select karen, ya message copy karke bhej dein.</p>' +
+          '</div>'
+        : "";
+      return '<div class="person">' +
+        '<div class="person-head"><span class="pname">' + esc(p.name) + '</span>' +
+        '<span class="balance" style="color:' + balColor + '">' + balTxt + '</span></div>' +
+        '<div class="detail">Udhaar diya: ' + fmt(p.udhaar) + ' · Wapas mila: ' + fmt(p.wapas) + ' · ' + p.count + ' entries</div>' +
+        reminder + '</div>';
+    }).join("");
+  }
+
+  /* Ledger with search/filter */
+  var q = document.getElementById("searchInput").value.trim().toLowerCase();
+  var f = document.getElementById("filterType").value;
+  var visible = entries.filter(function(e){
+    if(f === "udhaar" && e.type !== "udhaar") return false;
+    if(f === "wapas" && e.type !== "wapas") return false;
+    if(f === "sample" && !e.sample) return false;
+    if(q && (e.name + " " + (e.note||"")).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  }).slice().reverse(); /* newest first */
+
+  var ll = document.getElementById("ledgerList");
+  if(!visible.length){
+    ll.innerHTML = '<div class="empty">Koi entry nahi mili. Search/filter badal kar dekhen, ya nayi entry add karen.</div>';
+  } else {
+    ll.innerHTML = visible.map(function(e){
+      return '<div class="entry">' +
+        '<div><span class="name">' + esc(e.name) + '</span> ' + typeBadge(e.type) +
+          (e.sample ? ' <span class="badge badge-sample">Sample</span>' : '') +
+          '<div class="meta">' + esc(e.date || "") + (e.note ? " · " + esc(e.note) : "") + '</div></div>' +
+        '<div style="display:flex;align-items:flex-start;gap:4px">' +
+          '<span class="amt ' + (e.type==="wapas" ? "amt-wapas" : "amt-udhaar") + '">' +
+            (e.type==="wapas" ? "− " : "+ ") + fmt(e.amount) + '</span>' +
+          '<button type="button" class="del" data-delete="' + esc(e.id) + '" title="Delete entry" aria-label="Delete entry for ' + esc(e.name) + '">🗑</button>' +
+        '</div></div>';
+    }).join("");
+  }
+  saveEntries();
+}
+
+/* ---------- Quick add wiring ---------- */
+var quickInput = document.getElementById("quickInput");
+var preview = document.getElementById("preview");
+var saveQuickBtn = document.getElementById("saveQuickBtn");
+var currentParse = null;
+
+function updatePreview(){
+  var text = quickInput.value.trim();
+  if(!text){ preview.classList.remove("show"); currentParse = null; return; }
+  currentParse = parseEntry(text);
+  preview.classList.add("show");
+  preview.classList.toggle("warn", !currentParse.ok || !currentParse.explicitType);
+  document.getElementById("pName").textContent = currentParse.name || "— ?";
+  document.getElementById("pAmount").textContent = currentParse.amount ? fmt(currentParse.amount) : "— ?";
+  document.getElementById("pType").innerHTML = typeBadge(currentParse.type);
+  document.getElementById("pHint").textContent = currentParse.hint ||
+    "Sab theek lag raha hai — Save dabayen. Galat ho to upar text theek kar lein.";
+  saveQuickBtn.disabled = !currentParse.ok;
+}
+quickInput.addEventListener("input", updatePreview);
+quickInput.addEventListener("keydown", function(ev){
+  if(ev.key === "Enter" && currentParse && currentParse.ok) saveQuick();
+});
+document.querySelectorAll("[data-example]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    quickInput.value = chip.getAttribute("data-example");
+    updatePreview(); quickInput.focus();
+  });
+});
+function saveQuick(){
+  if(!currentParse || !currentParse.ok) return;
+  entries.push({id:uid(), name:currentParse.name, amount:currentParse.amount,
+    type:currentParse.type, note:"Quick entry: " + quickInput.value.trim(), date:todayISO(), sample:false});
+  toast("✓ " + currentParse.name + " — " + fmt(currentParse.amount) + " (" + typeLabel(currentParse.type) + ") save ho gaya");
+  quickInput.value = ""; updatePreview(); render();
+}
+saveQuickBtn.addEventListener("click", saveQuick);
+
+/* ---------- Manual form ---------- */
+document.getElementById("mDate").value = todayISO();
+document.getElementById("manualForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var name = document.getElementById("mName").value.trim();
+  var amount = parseFloat(document.getElementById("mAmount").value);
+  if(!name || !amount || amount <= 0){ toast("Naam aur sahi raqam likhen"); return; }
+  entries.push({id:uid(), name:titleCase(name), amount:amount,
+    type:document.getElementById("mType").value,
+    note:document.getElementById("mNote").value.trim(),
+    date:document.getElementById("mDate").value || todayISO(), sample:false});
+  toast("✓ Entry add ho gayi — " + titleCase(name) + " " + fmt(amount));
+  ev.target.reset(); document.getElementById("mDate").value = todayISO(); render();
+});
+
+/* ---------- Ledger / people actions (event delegation) ---------- */
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("filterType").addEventListener("change", render);
+document.getElementById("clearAllBtn").addEventListener("click", function(){
+  if(!entries.length){ toast("Khata pehle hi khaali hai"); return; }
+  if(confirm("Tamam entries (sample samet) delete kar dein? Yeh wapas nahi aayengi.\nDelete ALL entries? This cannot be undone.")){
+    entries = []; render(); toast("Khata saaf ho gaya — clear all done");
+  }
+});
+document.addEventListener("click", function(ev){
+  var del = ev.target.closest("[data-delete]");
+  if(del){
+    var id = del.getAttribute("data-delete");
+    var gone = entries.filter(function(e){ return e.id === id; })[0];
+    entries = entries.filter(function(e){ return e.id !== id; });
+    render(); toast("Entry delete ho gayi" + (gone ? " — " + gone.name + " " + fmt(gone.amount) : ""));
+    return;
+  }
+  var rem = ev.target.closest("[data-reminder]");
+  if(rem){
+    var box = document.getElementById("reminder-" + rem.getAttribute("data-reminder"));
+    if(box) box.classList.toggle("show");
+    return;
+  }
+  var copy = ev.target.closest("[data-copy]");
+  if(copy){
+    var ta = document.getElementById("reminderText-" + copy.getAttribute("data-copy"));
+    if(!ta) return;
+    ta.select();
+    function done(){ toast("📋 Message copy ho gaya — WhatsApp mein paste kar dein"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(done, function(){ document.execCommand("copy"); done(); });
+    } else { document.execCommand("copy"); done(); }
+  }
+});
+/* Keep wa.me link in sync if the user edits the reminder text */
+document.addEventListener("input", function(ev){
+  if(ev.target.id && ev.target.id.indexOf("reminderText-") === 0){
+    var i = ev.target.id.replace("reminderText-","");
+    var link = document.querySelector('[data-wa="' + i + '"]');
+    if(link) link.href = "https://wa.me/?text=" + encodeURIComponent(ev.target.value);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
